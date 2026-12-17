@@ -1,0 +1,23 @@
+[
+  "fontkit-LICENSE.txt",
+  "fonts/DejaVuSans-Bold.ttf",
+  "fonts/DejaVuSans.ttf",
+  "fonts/LICENSE",
+  "main.cjs",
+  "notices.txt",
+  "package.json",
+  "pdf-lib-LICENSE.md",
+  "preload.cjs",
+  "report.cjs",
+  "store.cjs",
+  "web/app.js",
+  "web/awards.css",
+  "web/awards.js",
+  "web/desktop.css",
+  "web/desktop.js",
+  "web/index.html",
+  "web/logo.png",
+  "web/rules.js",
+  "web/storage.css",
+  "web/style.css"
+]

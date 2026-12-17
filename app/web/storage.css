@@ -1,0 +1,15 @@
+#storageBox {width:min(94vw,670px);padding:26px 30px 28px;border:none;max-height:88vh}
+#storageBox h2,#storageBox h3{margin:0;color:#113c32}
+#storageBox h3{font-size:17px;margin-top:24px}
+#storageBox p {font-size:15px;line-height:1.55}
+#storageBox small{color:#527065}
+.storageTitle,.storageActions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.storageTitle{justify-content:space-between;border-bottom:1px solid #dfe9e4;padding-bottom:15px}
+.storagePath{background:#edf6f1;border-radius:12px;padding:14px 18px;margin:12px 0 18px}
+.storagePath code{display:block;overflow-wrap:anywhere;margin-top:6px;color:#245948}
+.arcList{margin:16px 0;max-height:46vh;overflow:auto}
+.arcList button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:left;border:0;border-bottom:1px solid #e1ece6;border-radius:0;padding:14px 10px}
+.arcList button span:first-child{min-width:0;overflow-wrap:anywhere}
+.arcList button span:last-child{white-space:nowrap;font-size:13px;font-weight:500}
+.arcList small{display:block;font-weight:400;margin-top:3px}
+#storageBox::backdrop{background:#082c25aa;backdrop-filter:blur(4px)}

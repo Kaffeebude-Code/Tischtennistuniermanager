@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; connect-src 'none'; base-uri 'none'"><title>Neujahrsturnier · Tischtennis</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="desktop.css">
+<link rel="stylesheet" href="storage.css">
+<link rel="stylesheet" href="awards.css">
+<header><div class="bar"><strong><img src="logo.png" width="70" height="70" alt="Vereinswappen">TTV Grün-Weiß Schultendorf e. V.</strong><span id="status">Turnierleitung</span></div></header>
+
+<aside class="rail" hidden aria-label="Turnierleitung">
+  <div class="rail-club"><img src="logo.png" width="46" height="46" alt="Vereinswappen"><div>TTV Grün-Weiß<span>Schultendorf e. V.</span></div></div>
+  <nav class="rail-nav" aria-label="Turnier">
+    <strong>Turnier</strong>
+    <button data-jump="current" data-symbol="court" title="Aktuelle Runde"><span>Einrichtung</span></button>
+    <button data-jump="players" data-symbol="users" title="Teilnehmer"><span>Teilnehmer</span><em class="rail-count"></em></button>
+    <button data-jump="rounds" data-symbol="history" title="Rundenverlauf"><span>Rundenverlauf</span></button>
+  </nav>
+  <nav class="rail-nav" aria-label="Verwaltung">
+    <strong>Verwaltung</strong>
+    <button data-tool="archive" data-symbol="archive" title="Turnierarchiv"><span>Turnierarchiv</span></button>
+    <button data-tool="folder" data-symbol="folder" title="Sicherungsordner öffnen"><span>Sicherungen</span></button>
+    <button data-tool="settings" data-symbol="settings" title="Einstellungen"><span>Einstellungen</span></button>
+  </nav>
+  <div class="rail-art" aria-hidden="true">
+    <svg viewBox="0 0 240 216" fill="none">
+      <defs>
+        <linearGradient id="grain" x2="0.5" y2="1"><stop stop-color="#f8cc85"/><stop offset="1" stop-color="#b97047"/></linearGradient>
+        <linearGradient id="foam" x1="0.2" y1="0" x2=".82" y2="1"><stop stop-color="#ff9164"/><stop offset="1" stop-color="#ef4826"/></linearGradient>
+        <radialGradient id="ping" cx=".28" cy=".2" r=".83"><stop stop-color="#fff"/><stop offset=".68" stop-color="#fffbee"/><stop offset="1" stop-color="#bad7c8"/></radialGradient>
+        <pattern id="dots" width="3.5" height="3.5" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="#822b21" opacity=".24"/></pattern>
+        <path id="bat" d="M-21 52C-43 39-58 18-56-9A56 56 0 0 1 56-9C58 18 43 39 21 52Z"/>
+      </defs>
+      <path d="M-8 165 257 98v125H-8Z" fill="#0c5d48"/><path d="m-8 183 263-68m-138 36L20 220m188-92 59 12" stroke="#90d5b9" stroke-width="2"/>
+      <ellipse cx="153" cy="151" rx="66" ry="17" fill="#03281f" opacity=".45" transform="rotate(-12 153 151)"/>
+      <path d="M-16 45Q48 53 73 145Q99 67 146 54" stroke="#87c5a7" stroke-width="1.6" stroke-dasharray="5 6" stroke-linecap="round"/>
+      <ellipse cx="73" cy="151" rx="11" ry="3" fill="#95d5bb"/>
+      <g transform="translate(165 69) rotate(37) scale(.93)">
+        <path d="M-17 42H17L12 122H-12Z" stroke="#0a2925" stroke-width="8" fill="#593e2f"/>
+        <path d="M-15 42H15L11 122H-11Z" fill="url(#grain)"/>
+        <path d="M0 49V122" stroke="#242e37" stroke-width="12"/>
+        <use href="#bat" y="9" fill="#0b2826"/><use href="#bat" y="5" fill="#efb578"/>
+        <use href="#bat" fill="url(#foam)"/><use href="#bat" fill="url(#dots)"/>
+        <path d="M-31 45H31L21 53H-21Z" fill="#222e32"/>
+      </g>
+      <circle cx="110" cy="73" r="15" fill="url(#ping)"/>
+    </svg>
+  </div>
+</aside>
+<main>
+  <div class="deskbar" hidden>
+    <div><span class="desk-label">Turnierleitung</span><span class="desk-location" data-symbol="drive"></span></div>
+    <div class="desk-tools"><button data-tool="undo" data-symbol="undo">Rückgängig</button><button data-tool="show" data-symbol="display">Teilnehmeransicht</button></div>
+  </div>
+  <div id="notice" role="status"></div>
+  <div id="app"></div>
+  <form id="setup">
+    <div class="desk-intro"><h1>Turnier einrichten</h1></div>
+    <div class="grid">
+      <section>
+        <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Turnierregeln</h2>
+        <label>Turniername<input name="title" required value="Neujahrsturnier"></label>
+        <label>TTR-Schritt pro Vorgabepunkt<input name="step" type="number" min="1" required value="50"></label>
+        <label>Maximale Vorgabe<input name="cap" type="number" min="0" required value="5"></label>
+        <label>Punkte pro Pause<input name="pause" type="number" min="0" step="any" required value="15"></label>
+        <label>Faktor für Zusatzeinzel<input name="factor" required value="15/7"></label>
+      </section>
+      <section>
+        <h2><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a7 5 0 0114 0v1M16 5a3 3 0 010 6m2 3q4 1 4 6"/></svg>Meldeliste</h2>
+
+        <p id="listHelp">Zwei Spalten aus Excel direkt einfügen oder einzeln eintragen.</p>
+        <div class="pair heads"><span>Name</span><span>TTR</span></div>
+        <div id="rows" aria-describedby="listHelp"></div>
+        <div class="listActions"><span id="count"></span><button type="submit">Turnier starten <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div>
+        
+      </section>
+    </div>
+  </form>
+</main>
+<dialog><form method="dialog"><button>Schließen</button></form><div></div></dialog>
+<dialog id="entry"><form method="dialog"><label><span></span><input autofocus></label><button value="ok">Übernehmen</button> <button value="cancel">Abbrechen</button></form></dialog>
+<dialog id="late"><form>
+<h2>Nachmeldung</h2>
+<div class="pair"><label>Name<input name="person" required autofocus autocomplete="off"></label>
+<label>TTR<input name="rating" inputmode="numeric" required pattern="[0-9]+"></label></div>
+<p id="lateError" role="alert"></p>
+<button type="button" id="cancelLate">Abbrechen</button> <button class="primary">Nachmelden</button>
+</form></dialog>
+<dialog id="desk-detail" aria-labelledby="desk-title">
+  <div class="detail-title"><h2 id="desk-title"></h2><button aria-label="Schließen" data-symbol="close"></button></div>
+  <div class="detail-content"></div>
+</dialog>
+<script type="module" src="app.js"></script>
+</html>

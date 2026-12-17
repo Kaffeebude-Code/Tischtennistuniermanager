@@ -1,0 +1,27 @@
+{
+  "name": "tischtennistuniermanager",
+  "version": "2.1.0",
+  "private": true,
+  "description": "Offline-Turnierverwaltung für Tischtennis unter Windows und macOS",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build:pdf": "esbuild src/report.cjs --bundle --platform=node --minify --legal-comments=eof --outfile=app/report.cjs",
+    "start": "npm run build:pdf && electron app",
+    "test": "node tests/rules.mjs && node tests/storage.cjs",
+    "build:win": "npm run build:pdf && node scripts/build.cjs win",
+    "build:mac": "npm run build:pdf && node scripts/build.cjs mac"
+  },
+  "devDependencies": {
+    "pdf-lib": "1.17.1",
+    "@pdf-lib/fontkit": "1.1.1",
+    "buffer-crc32": "0.2.13",
+    "esbuild": "0.28.2",
+    "pngjs": "7.0.0",
+    "resedit": "2.0.3",
+    "yauzl": "2.10.0",
+    "yazl": "3.3.1",
+    "electron": "45.8.1"
+  }
+}
