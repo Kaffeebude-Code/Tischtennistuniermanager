@@ -106,7 +106,8 @@ export function draw(state, bye) {
   }
 
   const mid = ids.length / 2;
-  const splits = ids.length % 4 ? [mid - 1, mid + 1] : [mid];
+  const extraSingles = state.extraSingles !== false;
+  const splits = extraSingles && ids.length % 4 ? [mid - 1, mid + 1] : [mid];
   const penalty = game=>links(game).reduce((n,key)=>n+(seen.get(key)??0),0);
   let best, bestLoad = Infinity, bestCost = Infinity, ties = 0;
   // Beide Gruppengrenzen prüfen. Zufällige Stichproben begrenzen die Laufzeit.
@@ -117,7 +118,7 @@ export function draw(state, bye) {
       const a = shuffle(upper), b = shuffle(lower);
       const games = [];
       let load = 0;
-      if (a.length !== b.length) {
+      if (extraSingles && a.length !== b.length) {
         const larger = a.length > b.length ? a : b;
         const extra = [...larger].sort((x, y) => extras[x] - extras[y]).slice(0, 2);
         for (const id of extra) larger.splice(larger.indexOf(id), 1);

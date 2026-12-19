@@ -21,6 +21,7 @@ function valid(s){
   check(version===1 && typeof s?.title==='string' && Array.isArray(s.players) && s.players.length>=2 &&
     Array.isArray(s.rounds) && number(s.pause) && Number.isInteger(s.step) && s.step>0 &&
     number(s.cap) && Number.isInteger(s.cap) && number(s.factor) && s.factor>0 && bool(s.showRank));
+  check(s.extraSingles===undefined || bool(s.extraSingles));
   const id = i=>Number.isInteger(i) && i>=0 && i<s.players.length;
   const full = list=>Array.isArray(list) && list.length===s.players.length && list.every(id)
     && new Set(list).size===list.length;
@@ -39,6 +40,7 @@ function valid(s){
       const single = m.ids.length===2;
       if (single) {
         extra++;
+        check(s.extraSingles!==false);
         check(m.ids.every(i=>(r.upper.length>r.lower.length?r.upper:r.lower).includes(i)));
       } else check(m.ids.every((i,j)=>(j<2?r.upper:r.lower).includes(i)));
       check(!('override' in m) || (Array.isArray(m.override) && m.override.length===m.ids.length && m.override.every(number)));

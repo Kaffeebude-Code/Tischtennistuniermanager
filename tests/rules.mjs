@@ -104,6 +104,14 @@ function fixed(){
     t.rounds.push(r)
   }
   assert.equal(new Set(t.rounds.flatMap(r=>r.matches[0].ids)).size,4)
+  const withoutExtras=fixture(6)
+  withoutExtras.extraSingles=false
+  for(let i=0;i<3;i++){
+    const r=draw(withoutExtras,null)
+    assert(r.matches.every(m=>m.ids.length===4))
+    r.done=true
+    withoutExtras.rounds.push(r)
+  }
   const equal=fixture(4)
   equal.rounds=[{done:true,out:[],bye:null,matches:[{ids:range(4),results:null,override:[15,15,15,15]}]}]
   equal.final=[3,0,2,1]

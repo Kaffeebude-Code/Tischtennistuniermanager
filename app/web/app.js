@@ -283,7 +283,7 @@ setup.onsubmit = event => {
   if(players.length>512)return alert('Maximal 512 Meldungen pro Turnier.');
   if (players.length < 2 || !data.title.trim()) return alert('Turniername und mindestens zwei Teilnehmer erforderlich.');
   state = {players, title:data.title.trim(), step:+data.step, cap:+data.cap, pause:+data.pause,
-    factor, rounds:[], showRank:false, final:null, forced:null};
+    factor, extraSingles:data.noExtraSingles !== 'on', rounds:[], showRank:false, final:null, forced:null};
   save();
 };
 
