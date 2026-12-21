@@ -42,12 +42,10 @@ Unter Windows liegt der Ordner `Turnierdaten` normalerweise neben der EXE. Den g
 
 </details>
 
-## Autoren
+## Nutzung von KI
 
-- [Kaffeebude-Code](https://github.com/Kaffeebude-Code) – Projektleitung und fachliche Vorgaben
-- **ChatGPT (OpenAI)** – Mitautor für Programmierung, Tests und Dokumentation
-
-Der Programmcode wurde mit künstlicher Intelligenz nach den Vorgaben der Projektleitung generiert.
+Der Programmcode wurde mit künstlicher Intelligenz erzeugt.
+Grundidee stammt von brifa19
 
 ---
 
