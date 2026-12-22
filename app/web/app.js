@@ -364,9 +364,12 @@ function lotBadge(tied,id){
 
 function ranking(){
   const {ids,total,rounds,tied}=standings();
+  const lotteryNotice=state.final&&tied.size
+    ?'<p class="lot-notice" role="status">Hinweis: Bei Punktgleichheit wurde die Reihenfolge durch Losentscheid festgelegt.</p>':'';
 
   const columns = screen?'':rounds.map((_,i)=>`<th>R${i+1}</th>`).join('');
   return `<section class="ranking ${state.final?'final':''}"><h2>${state.final?'Endstand':'Gesamtrangliste'}</h2>
+    ${lotteryNotice}
     ${screen?'':'<p>Namen auswählen, um Partner, Gegner und Ergebnisse zu sehen.</p>'}
     <table><tr><th>Platz</th><th>Name</th>${columns}<th>Punkte</th></tr>
     ${ids.map((id,i)=>`<tr><td>${state.final?i+1:ids.findIndex(j=>total[j]===total[id])+1}</td>

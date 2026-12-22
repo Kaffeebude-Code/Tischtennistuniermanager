@@ -94,11 +94,16 @@ export function ceremony(state, standings){
   const n=state.players.length, place=state.place??n;
   const content=place===0?overview(state,standings):place<=3?podium(state,standings,place)
     :`<div class="aw-solo aw-latest" aria-live="polite"><div class="place">Platz ${place}</div>${player(state,standings,place,false)}</div>`;
+  const lotteryNotice=standings.tied.size
+    ?'<div class="aw-lot-notice" role="status">Hinweis: Bei Punktgleichheit wurde die Reihenfolge durch Losentscheid festgelegt.</div>':'';
   return `<div class="aw-frame ${!place?'aw-all':''}">
     ${top(state.title,place===0?'Endstand':'Siegerehrung')}
     <div class="aw-center">${content}</div>
     <div class="aw-bottom">
-      <div class="aw-caption">${place===0?n+' Teilnehmer':place===1?'Herzlichen Glückwunsch!':'Platz '+place+' von '+n}</div>
+      <div class="aw-captions">
+        <div class="aw-caption">${place===0?n+' Teilnehmer':place===1?'Herzlichen Glückwunsch!':'Platz '+place+' von '+n}</div>
+        ${lotteryNotice}
+      </div>
       ${pagerButtons()}
       <div class="aw-nav">${nav(place,n)}</div>
     </div></div>`;

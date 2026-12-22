@@ -218,6 +218,7 @@ summary{font-size:.92em;color:#46665a}
 .ranking.final tr:nth-child(4) td:first-child{background:#ffe3d2}
 .lot{padding:3px 9px;color:#874310;background:#ffebda;font-size:12px;vertical-align:middle}
 .ranking .lot{margin-left:5px}
+.lot-notice{margin:0 0 14px;padding:10px 14px;border:1px solid #f1d2a7;border-left:4px solid #d88a37;border-radius:8px;background:#fff7e9;color:#70451b;font-weight:650}
 .stage .lot{display:block;width:fit-content;margin:6px auto 0;color:#ffe5c7;background:#543a2c;border:1px solid #f6bc89;font-size:clamp(13px,1.15vw,24px)}
 .stage{background:radial-gradient(ellipse at 50% 40%,#0b7455,transparent 76%),linear-gradient(150deg,#07372f,#052a27)}
 .block{border-radius:14px 14px 5px 5px}

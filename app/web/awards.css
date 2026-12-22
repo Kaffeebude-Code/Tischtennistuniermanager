@@ -22,6 +22,9 @@ body.screen main {margin:0;padding:0;width:100%;max-width:none;font-size:clamp(1
 .aw-frame:after {border:1px solid #8aefbb2a;box-shadow:0 0 0 4vw #4afaa604,0 0 0 8vw #4afaa604,0 0 0 12vw #4afaa604,0 0 0 16vw #4afaa604;inset:76% -25% auto;height:62%;border-radius:100%}
 .aw-top,.aw-bottom {flex:none;justify-content:space-between;gap:clamp(10px,1vw,38px)}
 .aw-top {padding:clamp(10px,2.2vh,36px) 0;color:var(--white);border-bottom:1px solid #c2efdc2a}
+.aw-captions {display:grid;gap:.22em;min-width:0}
+.aw-frame .aw-lot-notice {margin:0;color:#ffdea3;font-size:clamp(11px,.82vw,22px);font-weight:560}
+.aw-bottom:has(.aw-lot-notice) {flex-wrap:wrap}
 .aw-brand {flex:1;min-width:0}
 .aw-top img {width:clamp(44px,min(5.5vw,9vh),160px);height:auto;flex:none;border:0;border-radius:0;object-fit:contain}
 .aw-context {display:flex;align-items:center;gap:.62em;font-size:clamp(11px,.88vw,32px);font-weight:730;letter-spacing:.145em;color:var(--mint-ink);text-transform:uppercase}

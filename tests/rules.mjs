@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {draw, shuffle, byePool, pauses, roundPoints, points, handicaps} from '../app/web/rules.js'
+import {ceremony} from '../app/web/awards.js'
 
 const source = path => readFileSync(new URL(path, import.meta.url), 'utf8')
 const hash = createHash('sha256').update(source('../app/web/rules.js')).digest('hex')
@@ -117,6 +118,11 @@ function fixed(){
   equal.final=[3,0,2,1]
   assert.deepEqual(standings(copy(equal),roundPoints).ids,equal.final)
   assert.equal(standings(equal,roundPoints).tied.size,4)
+  assert.match(ceremony(equal,standings(equal,roundPoints)),/aw-lot-notice/)
+  const noTie=fixture(4)
+  noTie.rounds=[{done:true,out:[],bye:null,matches:[{ids:range(4),results:null,override:[18,15,12,9]}]}]
+  noTie.final=range(4)
+  assert.doesNotMatch(ceremony(noTie,standings(noTie,roundPoints)),/aw-lot-notice/)
 }
 
 function player(i){
