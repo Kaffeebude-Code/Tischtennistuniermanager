@@ -1,5 +1,7 @@
 const fs=require('fs'),path=require('path'),z=require('yauzl'),yazl=require('yazl'),assert=require('assert/strict')
 const root='dist/'
+const appVersion=require('../package.json').version
+const appVersionParts=appVersion.split('.').map(Number)
 const archZip=arch=>'build/electron-v45.8.1-'+arch+'.zip'
 const opts={compressionLevel:9}
 function load(arch){
@@ -61,8 +63,8 @@ async function windows(){
    R.Resource.IconGroupEntry.replaceIconsForResource(res.entries,original.id,original.lang,icon.icons.map(item=>item.data))
    const vi=R.Resource.VersionInfo.fromEntries(res.entries)[0]
    if(vi){
-    vi.setFileVersion(2,1,0,0,1033)
-    vi.setProductVersion(2,1,0,0,1033)
+    vi.setFileVersion(...appVersionParts,0,1033)
+    vi.setProductVersion(...appVersionParts,0,1033)
     vi.setStringValues({lang:1033,codepage:1200},{FileDescription:'Neujahrsturnier',OriginalFilename:'Neujahrsturnier.exe',ProductName:'Neujahrsturnier',CompanyName:'TTV Grün-Weiß Schultendorf e. V.'})
     vi.outputToResourceEntries(res.entries)
    }
@@ -93,7 +95,7 @@ async function mac(){
    console.log('Arch',file)
    assert(file.includes('snapshot'))
   }else if(!intel.data.equals(arm.data))console.log('Different',file,data.length,arm.data.length)
-  if(to===macprefix+'Info.plist')data=Buffer.from(data.toString().replace(/(CFBundle(?:Display)?Name<\/key>\s*<string>)Electron/g,'$1Neujahrsturnier').replace('com.github.Electron','de.turnier.neujahrsturnier').replaceAll('>45.8.1<','>2.1.0<'))
+  if(to===macprefix+'Info.plist')data=Buffer.from(data.toString().replace(/(CFBundle(?:Display)?Name<\/key>\s*<string>)Electron/g,'$1Neujahrsturnier').replace('com.github.Electron','de.turnier.neujahrsturnier').replaceAll('>45.8.1<','>'+appVersion+'<'))
   if(to===macprefix+'Resources/electron.icns')data=fs.readFileSync('build/club.icns')
   zip.addBuffer(data,to,{...opts,mode})
  }

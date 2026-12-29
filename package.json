@@ -1,6 +1,6 @@
 {
   "name": "tischtennistuniermanager",
-  "version": "2.1.0",
+  "version": "2.1.2",
   "private": true,
   "description": "Offline-Turnierverwaltung für Tischtennis unter Windows und macOS",
   "engines": {

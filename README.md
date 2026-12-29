@@ -4,10 +4,10 @@ Mit dem Tischtennistuniermanager organisierst du das Neujahrsturnier des TTV Gr�
 
 ## Herunterladen und starten
 
-| Dein Gerät | Download für Version 2.1.0 | So startest du |
+| Dein Gerät | Download für Version 2.1.2 | So startest du |
 | --- | --- | --- |
-| Windows 11 · 64 Bit | [Windows-App herunterladen](https://github.com/Kaffeebude-Code/Tischtennistuniermanager/releases/download/v2.1.0/Neujahrsturnier-Windows.exe) | EXE in einen beschreibbaren Ordner oder auf den USB-Stick kopieren und doppelklicken. |
-| Mac ab macOS 13 · Apple Silicon und Intel | [Mac-App herunterladen](https://github.com/Kaffeebude-Code/Tischtennistuniermanager/releases/download/v2.1.0/Neujahrsturnier-Mac-Universal.zip) | ZIP im Finder entpacken und **Neujahrsturnier.app** öffnen. |
+| Windows 11 · 64 Bit | [Windows-App herunterladen](https://github.com/Kaffeebude-Code/Tischtennistuniermanager/releases/download/2.1.2/Neujahrsturnier-Windows.exe) | EXE in einen beschreibbaren Ordner oder auf den USB-Stick kopieren und doppelklicken. |
+| Mac ab macOS 13 · Apple Silicon und Intel | [Mac-App herunterladen](https://github.com/Kaffeebude-Code/Tischtennistuniermanager/releases/download/2.1.2/Neujahrsturnier-Mac-Universal.zip) | ZIP im Finder entpacken und **Neujahrsturnier.app** öffnen. |
 
 [Kurzanleitung mit Bildern (PDF)](docs/Kurzanleitung.pdf) · [Alle Versionen und Hinweise](https://github.com/Kaffeebude-Code/Tischtennistuniermanager/releases)
 

@@ -97,7 +97,7 @@ function settings(){
  <p>Wähle auf beiden Rechnern denselben Ordner. Schließe die App vor dem Umstecken. Beim Start hat der Datenordner neben der portablen App Vorrang.</p>
  <h3>Bedienung</h3>
  <p>Gib im Satzfeld zwei Ziffern ein, etwa 3 und 1 für 3:1. Rückgängig mit Strg + Z oder ⌘ + Z. Die Siegerehrung steuerst du mit Leertaste, Pfeiltasten oder Bild ↑ und Bild ↓.</p>
- <small>Neujahrsturnier 2.1.0 · TTV Grün-Weiß Schultendorf e. V.</small>`)
+ <small>Neujahrsturnier 2.1.2 · TTV Grün-Weiß Schultendorf e. V.</small>`)
 }
 function archive(){
  const entries=task('list')
