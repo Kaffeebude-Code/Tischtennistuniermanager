@@ -2,12 +2,22 @@
 
 Mit dem Tischtennistuniermanager organisierst du das Neujahrsturnier des TTV Grün-Weiß Schultendorf e. V. offline. Du leitest das Turnier am Rechner und zeigst Paarungen, Rangliste und Siegerehrung auf einem zweiten Bildschirm oder Beamer.
 
-## Herunterladen und starten
+## Version 2.1.3 testen
 
-| Dein Gerät | Download für Version 2.1.2 | So startest du |
-| --- | --- | --- |
-| Windows 11 · 64 Bit | [Windows-App herunterladen](https://github.com/Kaffeebude-Code/Tischtennistuniermanager/releases/download/2.1.2/Neujahrsturnier-Windows.exe) | EXE in einen beschreibbaren Ordner oder auf den USB-Stick kopieren und doppelklicken. |
-| Mac ab macOS 13 · Apple Silicon und Intel | [Mac-App herunterladen](https://github.com/Kaffeebude-Code/Tischtennistuniermanager/releases/download/2.1.2/Neujahrsturnier-Mac-Universal.zip) | ZIP im Finder entpacken und **Neujahrsturnier.app** öffnen. |
+Die Pakete für Windows 11 (x64) und macOS ab 13 (Intel und Apple Silicon) stehen nach erfolgreichem [Build auf GitHub Actions](https://github.com/Kaffeebude-Code/Tischtennistuniermanager/actions?query=branch%3Afix%2F2.1.3) im jeweiligen Lauf unter **Artifacts**. Zum Download bei GitHub anmelden und die äußere ZIP-Datei entpacken.
+
+- **Windows:** `Neujahrsturnier-Windows.exe` in einem beschreibbaren Ordner starten.
+- **Mac:** `Neujahrsturnier-Mac-Universal.zip` im Finder entpacken und `Neujahrsturnier.app` öffnen.
+
+Beende vor einem Wechsel die laufende App und sichere den kompletten Ordner **Turnierdaten**. Verwende für einen Probelauf eine separate Kopie. Bestehende Spielstände bleiben lesbar. Das [Release 2.1.2](https://github.com/Kaffeebude-Code/Tischtennistuniermanager/releases/tag/2.1.2) bleibt verfügbar.
+
+### Was sich in 2.1.3 ändert
+
+- **Ohne Zusatzeinzel** sind mindestens vier Aktive erforderlich. Bei sechs oder sieben Aktiven gibt es eine Viererbegegnung und zwei bzw. drei Freilose. Die App fragt vor mehreren Freilosen nach. Du kannst abbrechen und die Teilnahme anpassen. Ein Freilos lässt sich festlegen. Bei der Verlosung der übrigen haben Spieler mit den wenigsten Pausen Vorrang. Alle Freilose zählen als Pause mit der eingestellten Punktzahl. Die Spieler bleiben für die nächste Runde aktiv.
+- Nach einem **Speicherfehler** bleibt die Eingabe in derselben Runde und im selben Satzfeld. Die abgewiesene Eingabe muss wiederholt werden.
+- Beim Einfügen einer **zweispaltigen Meldeliste** aus Excel bleiben leere TTR-Felder leer. Die App fordert den fehlenden Wert vor dem Start an.
+- **Sonderwertungen** lassen sich bis zum Turnierabschluss auch in früheren Runden über „Zurück zu Satzergebnissen“ aufheben. Fehlende Satzergebnisse ergänzt du vor der Übernahme.
+- Die interne Wiederherstellung aus **Aktuell.turnier** bleibt aktiv. Bei einer fehlenden oder unlesbaren Hauptdatei ohne gültigen internen Stand lässt sich eine vorhandene **Vorher.turnier** im Turnierarchiv bewusst auswählen. Prüfe Datum, Turniernamen und Teilnehmerzahl. Die alte Datei kann zu einem anderen Turnier gehören.
 
 [Kurzanleitung mit Bildern (PDF)](docs/Kurzanleitung.pdf) · [Alle Versionen und Hinweise](https://github.com/Kaffeebude-Code/Tischtennistuniermanager/releases)
 
@@ -59,6 +69,9 @@ Für die Entwicklung brauchst du Node.js ab 22.12 und npm. Führe im Projektordn
 ```sh
 npm ci
 npm test
+npm run test:matrix
+npm run build:pdf
+npm run test:desktop
 npm start
 ```
 

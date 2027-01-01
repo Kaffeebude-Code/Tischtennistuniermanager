@@ -34,6 +34,11 @@ function valid(s){
       [r.upper,r.lower,r.out,r.matches].every(Array.isArray) && r.matches.length);
     const absent = r.bye===null ? r.out : [...r.out,r.bye];
     check(full([...r.upper,...r.lower,...absent]) && full([...r.matches.flatMap(m=>m.ids),...absent]));
+    if (r.extraByes !== undefined) {
+      check(s.extraSingles===false && r.bye!==null && Array.isArray(r.extraByes) &&
+        r.extraByes.length>=1 && r.extraByes.length<=2 &&
+        new Set(r.extraByes).size===r.extraByes.length && r.extraByes.every(i=>r.out.includes(i)));
+    }
     let extra = 0;
     for (const m of r.matches) {
       check(Array.isArray(m.ids) && [2,4].includes(m.ids.length));
@@ -105,8 +110,9 @@ class Store{
    try{raw=read(this.a);this.revision=hash(raw);this.current=decode(raw)}
    catch{
     try{
-     // Vorher.turnier is a read-only fallback for legacy v2.0 data only.
-     this.current=raw.startsWith(prefix)?checkpoint(raw):decode(read(this.b))
+     // Only an embedded checkpoint belongs to this file. A legacy backup
+     // may be from an entirely different tournament and needs confirmation.
+     this.current=checkpoint(raw)
      this.recovered=true
     }
     catch{this.blocked=true}
@@ -145,8 +151,9 @@ class Store{
  }
  list(){
   const files=fs.readdirSync(this.arc).filter(f=>/^[\w.\-]+\.turnier$/.test(f)).sort().reverse()
+  if(this.blocked && fs.existsSync(this.b))files.push('@legacy')
   return files.flatMap(id=>{
-   const f=path.join(this.arc,id)
+   const f=id==='@legacy'?this.b:path.join(this.arc,id)
    if(!fs.existsSync(f))return []
    try{
     const s=decode(read(f))
@@ -156,8 +163,9 @@ class Store{
   })
  }
  get(id){
-  if(!/^[\w.\-]+\.turnier$/.test(id))throw Error('Ungültiger Eintrag.')
-  const state=decode(read(path.join(this.arc,id)))
+  const legacy=this.blocked && id==='@legacy'
+  if(!legacy&&!/^[\w.\-]+\.turnier$/.test(id))throw Error('Ungültiger Eintrag.')
+  const state=decode(read(legacy?this.b:path.join(this.arc,id)))
   if(!state)throw Error('Leere Sicherung.')
   return state
  }

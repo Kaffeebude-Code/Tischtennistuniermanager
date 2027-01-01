@@ -1,4 +1,4 @@
-import {draw, pauses, byePool, points, roundPoints, handicaps, shuffle} from './rules.js';
+import {draw, pauses, byePool, byeCount, roundBreaks, points, roundPoints, handicaps, shuffle} from './rules.js';
 
 
 
@@ -37,7 +37,7 @@ function render(){
 const notice=document.querySelector('#notice')
 function message(){
  if(screen)return
- notice.textContent=storage.blocked?'Die aktuellen Daten sind beschädigt. Bitte öffne eine Sicherung im Turnierarchiv.':storage.recovered?'Der letzte intakte Spielstand wurde automatisch wiederhergestellt. Bitte prüfe die letzte Eingabe.':storage.warning||''
+ notice.textContent=storage.blocked?'Aktuell.turnier fehlt oder ist beschädigt. Öffne das Turnierarchiv und prüfe dort die Sicherungen.':storage.recovered?'Der letzte intakte Spielstand wurde automatisch wiederhergestellt. Bitte prüfe die letzte Eingabe.':storage.warning||''
 }
 function save(reason='edit'){
  const next=JSON.stringify(state)
@@ -46,7 +46,7 @@ function save(reason='edit'){
  try{task('save',{state,kind})}
  catch(e){
   state=JSON.parse(last)
-  historyIndex=null
+  if(historyIndex!==null&&!state?.rounds[historyIndex]?.done)historyIndex=null
   render()
   notice.textContent='Änderung nicht gespeichert. '+e.message
   alert('Änderung nicht übernommen. Bitte Speicherort prüfen und die Eingabe wiederholen.\n\n'+e.message)
@@ -97,7 +97,7 @@ function settings(){
  <p>Wähle auf beiden Rechnern denselben Ordner. Schließe die App vor dem Umstecken. Beim Start hat der Datenordner neben der portablen App Vorrang.</p>
  <h3>Bedienung</h3>
  <p>Gib im Satzfeld zwei Ziffern ein, etwa 3 und 1 für 3:1. Rückgängig mit Strg + Z oder ⌘ + Z. Die Siegerehrung steuerst du mit Leertaste, Pfeiltasten oder Bild ↑ und Bild ↓.</p>
- <small>Neujahrsturnier 2.1.2 · TTV Grün-Weiß Schultendorf e. V.</small>`)
+ <small>Neujahrsturnier 2.1.3 · TTV Grün-Weiß Schultendorf e. V.</small>`)
 }
 function archive(){
  const entries=task('list')
@@ -107,7 +107,7 @@ function archive(){
  <div class="arcList">${entries.map(item=>{
   if(item.damaged)return '<p>Beschädigter Eintrag · nicht lesbar</p>'
   const time=new Date(item.time).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'})
-  const label=item.final?'Endstand':'Früherer Spielstand · '+item.rounds+' Runden'
+  const label=(item.id==='@legacy'?'Vorher.turnier · alte Sicherung · ':'')+(item.final?'Endstand':'Früherer Spielstand · '+item.rounds+' Runden')
   return `<button data-op="load" data-id="${item.id}"><span><strong>${esc(item.title)}</strong><small>${label} · ${item.players} Teilnehmer</small></span><span>${time}　›</span></button>`
  }).join('')||'<p>Noch keine archivierten Turniere.</p>'}</div>
  <small>Auch frühere Sicherungen aus Version 1.x und 2.0 lassen sich öffnen.</small>`)
@@ -134,7 +134,8 @@ dialog.onclick=e=>{
   if(op==='file'||op==='load'){
    const data=op==='file'?task('file'):task('get',b.dataset.id)
    const warning=state&&!state.final?'\n\nDas laufende Turnier „'+state.title+'“ geht dabei verloren. Es wird kein Zwischenstand archiviert.':''
-   if(!data||!discardDraft()||!confirm('„'+data.title+'“ mit '+data.players.length+' Teilnehmern laden?'+warning))return
+   const legacy=b.dataset.id==='@legacy'?'Diese ältere Datei kann zu einem anderen Turnier gehören. Bitte prüfe Turniername, Datum und Teilnehmerzahl.\n\n':''
+   if(!data||!discardDraft()||!confirm(legacy+'„'+data.title+'“ mit '+data.players.length+' Teilnehmern laden?'+warning))return
    state=data;historyIndex=null
    if(save('restore')){clearInputs();dialog.close();window.scrollTo(0,0)}
    return
@@ -221,18 +222,19 @@ function initRows(){
 initRows();
 rows.oninput=refreshRows;
 rows.onpaste=e=>{
-  const lines=e.clipboardData.getData('text/plain').trimEnd().split(/\r?\n/);
-  if(lines.length===1 && !/[\t;]/.test(lines[0])) return;
+  const lines=e.clipboardData.getData('text/plain').replace(/[\r\n]+$/,'').split(/\r\n?|\n/);
+  const paired=lines.some(line=>/[\t;]/.test(line));
+  if(lines.length===1 && !paired) return;
   e.preventDefault();
   const start=[...rows.children].indexOf(e.target.parentNode);
   const col=e.target===e.target.parentNode.lastElementChild?1:0;
   lines.forEach((line,i)=>{
     while(rows.children.length<=start+i) appendRow();
     const cells=rows.children[start+i].children;
-    const parts=line.split(/[\t;]/);
-    if(parts.length>1){
+    const parts=line.split(line.includes('\t')?'\t':';');
+    if(paired){
       cells[0].value=parts[0].trim();
-      cells[1].value=parts[1].trim();
+      cells[1].value=(parts[1]??'').trim();
     }else cells[col].value=line.trim();
   });
   refreshRows();
@@ -282,6 +284,8 @@ setup.onsubmit = event => {
   try { players = readRows(); } catch (error) { return alert(error.message); }
   if(players.length>512)return alert('Maximal 512 Meldungen pro Turnier.');
   if (players.length < 2 || !data.title.trim()) return alert('Turniername und mindestens zwei Teilnehmer erforderlich.');
+  if (data.noExtraSingles==='on' && players.length<4)
+    return alert('Ohne Zusatzeinzel brauchst du mindestens vier Spieler. Ergänze die Meldeliste oder aktiviere das Zusatzeinzel.');
   state = {players, title:data.title.trim(), step:+data.step, cap:+data.cap, pause:+data.pause,
     factor, extraSingles:data.noExtraSingles !== 'on', rounds:[], showRank:false, final:null, forced:null};
   save();
@@ -289,24 +293,31 @@ setup.onsubmit = event => {
 
 function registration() {
   const ids = active();
+  const needed = byeCount(state,ids.length);
+  const tooFew = state.extraSingles===false && ids.length<4;
   return `<section class="registration"><h2>Runde ${state.rounds.length+1} vorbereiten <span class="active-count">${ids.length} aktiv</span></h2>
     <p>Häkchen entfernen zum Aussetzen. Jede Pause zählt für die Freilosvergabe.</p>
+    ${tooFew?'<p>Ohne Zusatzeinzel müssen mindestens vier Spieler aktiv sein.</p>':needed>1?`<p>Ohne Zusatzeinzel gibt es in dieser Runde <b>${needed} Freilose</b>. Du kannst das erste festlegen.</p>`:''}
     ${state.players.map((p,i) => `<label class="row"><span><input type="checkbox" data-player="${i}"
       ${p.active?'checked':''}> ${name(i)}</span><small>TTR ${p.ttr} · Pausen ${pauses(state,i)}</small></label>`).join('')}
     <nav>${button('add','+ Nachmeldung')}
-    ${ids.length%2 ? `<select id="bye" aria-label="Freilos">${option('', 'Freilos auslosen')}
-      ${ids.map(i => option(i, 'Freilos: '+name(i), i===state.forced)).join('')}</select>`:''}
+    ${needed && !tooFew ? `<select id="bye" aria-label="Freilos">${option('', needed>1?'Alle Freilose auslosen':'Freilos auslosen')}
+      ${ids.map(i => option(i, (needed>1?'Erstes Freilos: ':'Freilos: ')+name(i), i===state.forced)).join('')}</select>`:''}
     ${button('draw','Runde auslosen',true)}</nav></section>`;
+}
+
+function scoreOptions(match,value,allowEmpty) {
+  const max = match.ids.length === 2 ? 4 : 3;
+  const scores = Array.from({length:max}, (_,i) => `${max}:${i}`)
+    .concat(Array.from({length:max}, (_,i) => `${i}:${max}`));
+  return (allowEmpty?option('','–'):'')+scores.map(s=>option(s,s,s===value)).join('');
 }
 
 function results(match, index, row, editable) {
   const value = match.results[row];
   if (!editable || match.override) return value ?? '–';
-  const max = match.ids.length === 2 ? 4 : 3;
-  const scores = Array.from({length:max}, (_,i) => `${max}:${i}`)
-    .concat(Array.from({length:max}, (_,i) => `${i}:${max}`));
   return `<select aria-label="Sätze Spiel ${index+1}.${row+1}" data-match="${index}" data-row="${row}">
-    ${current().done?'':option('','–')}${scores.map(s => option(s,s,s===value)).join('')}</select>`;
+    ${scoreOptions(match,value,!current().done)}</select>`;
 }
 
 function card(m, i) {
@@ -325,7 +336,7 @@ function card(m, i) {
     ${scores?m.ids.map((id,j)=>`${name(id)} <b>${scores[j]}</b>`).join(' · '):''}
     ${editable?`<details><summary>Sonderwertung</summary><p>Individuelle Punkte statt Satzergebnissen</p>
       ${button('override:'+i,'Punkte festlegen')}
-      ${m.override && !r.done?button('clear:'+i,'Zurück zu Satzergebnissen'):''}</details>`:''}</section>`;
+      ${m.override?button('clear:'+i,'Zurück zu Satzergebnissen'):''}</details>`:''}</section>`;
 }
 
 function playerHistory(id) {
@@ -333,7 +344,7 @@ function playerHistory(id) {
     const m = r.matches.find(m=>m.ids.includes(id));
     const pos = m?.ids.indexOf(id);
     const team = m?.ids.length===4;
-    const role = !m ? (r.bye===id?'Freilos':'Ausgesetzt') : !team?'Zusatzeinzel':pos<2?'Oben':'Unten';
+    const role = !m ? (roundBreaks(r).byes.includes(id)?'Freilos':'Ausgesetzt') : !team?'Zusatzeinzel':pos<2?'Oben':'Unten';
     const score = j=>{
       const value=m.results[j];
       return !value?'–':pos%2?value.split(':').reverse().join(':'):value;
@@ -379,7 +390,7 @@ function ranking(){
 }
 
 function drawUI() {
-  setup.hidden = screen || !!state;
+  setup.hidden = screen || !!state || !!storage.blocked;
   status.textContent = screen?'Teilnehmeransicht':state?.final?'Endstand':'Turnierleitung';
   document.body.classList.toggle('awards',!!(screen && state?.final));
   if (screen && state?.final) {
@@ -387,7 +398,7 @@ function drawUI() {
     return;
   }
   if (!state) {
-    app.innerHTML = screen?'Noch kein Turnier eingerichtet.':'';
+    app.innerHTML = screen?'Noch kein Turnier eingerichtet.':storage.blocked?'<button data-tool="archive" class="primary">Turnierarchiv öffnen</button>':'';
     return;
   }
   const r = current(), recent = state.rounds.at(-1);
@@ -405,8 +416,9 @@ function drawUI() {
     if (recent) html += `<nav>${button('finish','Turnier abschließen')}</nav>`;
   }
   if (r && (historyIndex!==null || !r.done || screen)) {
+    const {byes,out}=roundBreaks(r);
     html += `<h2>Runde ${state.rounds.indexOf(r)+1}${r.done?' · abgeschlossen':''}</h2>
-      <p>Freilos: ${r.bye===null?'–':name(r.bye)} &nbsp; · &nbsp; Aussetzend: ${r.out.map(name).join(', ')||'–'}</p>
+      <p>${byes.length>1?'Freilose':'Freilos'}: ${byes.map(name).join(', ')||'–'} &nbsp; · &nbsp; Aussetzend: ${out.map(name).join(', ')||'–'}</p>
       <div class="grid">${r.matches.map(card).join('')}</div>`;
     if (!screen && !r.done) {
       const all = r.matches.flatMap(m=>m.ids);
@@ -426,11 +438,17 @@ function drawUI() {
 
 function startRound() {
   const ids = active();
+  if (state.extraSingles===false && ids.length<4)
+    return alert('Ohne Zusatzeinzel müssen mindestens vier Spieler aktiv sein. Bitte die Teilnahme prüfen.');
   if (ids.length<2) return alert('Mindestens zwei aktive Spieler erforderlich.');
+  const needed=byeCount(state,ids.length);
   let bye = null;
-  if (ids.length%2) {
+  if (needed) {
     const pool = byePool(state,ids);
-    if (state.forced===null && pauses(state,pool[0]) &&
+    if (needed>1) {
+      const manual=state.forced===null?'':'Das erste Freilos erhält '+state.players[state.forced].name+'. ';
+      if (!confirm(`Bei ${ids.length} Aktiven ohne Zusatzeinzel sind ${needed} Freilose erforderlich. Jede Pause zählt ${state.pause} Punkte.\n\n${manual}Bei der Auslosung haben Spieler mit den wenigsten Pausen Vorrang. Runde so auslosen?`)) return;
+    } else if (state.forced===null && pauses(state,pool[0]) &&
         !confirm('Alle haben pausiert. Unter den Spielern mit den wenigsten Pausen losen?')) return;
     bye = state.forced ?? shuffle(pool)[0];
   }
@@ -447,13 +465,41 @@ function swap(r) {
 async function override(m) {
   const values = [];
   for (const id of m.ids) {
-    const s = await ask(`Sonderwertung für ${state.players[id].name} (Punkte)`,state.pause);
+    const s = await ask(`Sonderwertung für ${state.players[id].name} (Punkte)`,m.override?.[values.length]??state.pause);
     if (s===null) return;
     const n = Number(s.replace(',','.'));
     if (!s.trim() || !Number.isFinite(n) || n<0) return alert('Bitte nichtnegative Punkte eingeben.');
     values.push(n);
   }
   m.override = values;
+}
+
+function clearOverride(r,m) {
+  if (screen || state.final || !m?.override) return;
+  if (!r.done || m.results.every(Boolean)) {
+    delete m.override;
+    save();
+    return;
+  }
+  // Keep the manual score until every missing result is supplied in one edit.
+  const ids=m.ids;
+  const labels=[name(ids[0])+' gegen '+name(ids[1])];
+  if(ids.length===4)labels.push(name(ids[2])+' gegen '+name(ids[3]),
+    name(ids[0])+' / '+name(ids[2])+' gegen '+name(ids[1])+' / '+name(ids[3]));
+  modal('Satzergebnisse ergänzen',`<p>Die Sonderwertung bleibt bis zur Übernahme aller Ergebnisse erhalten.</p>
+    <form>${m.results.map((v,i)=>`<label>${labels[i]}<select required>${scoreOptions(m,v,true)}</select></label>`).join('')}
+    <div class="storageActions"><button type="button" data-op="cancel">Abbrechen</button>
+    <button class="primary" type="submit">Satzergebnisse übernehmen</button></div></form>`);
+  const form=dialog.querySelector('form');
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const values=[...form.querySelectorAll('select')].map(el=>el.value);
+    if (values.length!==m.results.length || !values.every(Boolean) || state.final || current()!==r) return;
+    dialog.close();
+    m.results=values;
+    delete m.override;
+    save();
+  };
 }
 
 app.onclick = async e => {
@@ -495,7 +541,7 @@ app.onclick = async e => {
       state.rounds.pop(); break;
     case 'swap': swap(r); break;
     case 'override': await override(r.matches[index]); break;
-    case 'clear': delete r.matches[index].override; break;
+    case 'clear': return clearOverride(r,r.matches[index]);
     case 'close': r.done = true; state.forced = null; break;
     case 'finish':
       if (!confirm((standings().tied.size ? 'Bei Punktgleichheit entscheidet jetzt das Los über die Platzierung.\n\n' : '')+'Turnier abschließen und den Endstand archivieren? Danach sind keine Korrekturen mehr möglich.')) return;
@@ -507,7 +553,8 @@ app.onclick = async e => {
   save(cmd==='finish'?'finish':'edit');
 };
 
-app.onchange = ({target:t}) => {
+app.onchange = event => {
+  const t=event.target;
   if (screen) return;
   if (t.id==='first' || t.id==='second') return;
   if (t.id==='history') {
@@ -520,7 +567,10 @@ app.onchange = ({target:t}) => {
     state.forced = null;
   }
   if (t.dataset.match!==undefined && !state.final) current().matches[t.dataset.match].results[t.dataset.row] = t.value || null;
-  save();
+  if (!save() && t.dataset.match!==undefined) {
+    event.preventDefault();
+    document.querySelector(`select[data-match="${t.dataset.match}"][data-row="${t.dataset.row}"]`)?.focus();
+  }
 };
 
 if(screen){

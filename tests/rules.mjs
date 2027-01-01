@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
-import {draw, shuffle, byePool, pauses, roundPoints, points, handicaps} from '../app/web/rules.js'
+import {draw, shuffle, byePool, pauses, roundPoints, points, handicaps, roundBreaks} from '../app/web/rules.js'
+import {valid} from '../app/store.cjs'
 import {ceremony} from '../app/web/awards.js'
 
 const source = path => readFileSync(new URL(path, import.meta.url), 'utf8')
@@ -105,14 +106,40 @@ function fixed(){
     t.rounds.push(r)
   }
   assert.equal(new Set(t.rounds.flatMap(r=>r.matches[0].ids)).size,4)
-  const withoutExtras=fixture(6)
-  withoutExtras.extraSingles=false
-  for(let i=0;i<3;i++){
-    const r=draw(withoutExtras,null)
-    assert(r.matches.every(m=>m.ids.length===4))
-    r.done=true
-    withoutExtras.rounds.push(r)
+  for(const n of [2,3])assert.throws(()=>draw({...fixture(n),extraSingles:false},null),/vier/)
+  for(const n of [4,5,6,7,10,11,16,17,18,19,22,23]){
+    const s={...fixture(n),extraSingles:false}
+    for(let i=0;i<7;i++){
+      const r=draw(s,null)
+      const {byes,out}=roundBreaks(r)
+      assert.equal(byes.length,n%4)
+      assert.deepEqual(out,[])
+      assert.equal(r.matches.length,Math.floor(n/4))
+      assert.deepEqual([...r.matches.flatMap(m=>m.ids),...byes].sort(asc),range(n))
+      for(const m of r.matches){
+        assert.equal(m.ids.length,4)
+        assert(handicaps(m.ids,s).every(Number.isFinite))
+        m.results=['3:2','3:2','0:3']
+      }
+      r.done=true
+      s.rounds.push(r)
+      valid(s)
+      const counts=range(n).map(j=>pauses(s,j))
+      assert(Math.max(...counts)-Math.min(...counts)<=1)
+      assert(byes.every(j=>roundPoints(s,r)[j]===s.pause))
+    }
   }
+  const manual={...fixture(8),extraSingles:false}
+  manual.players[7].active=false
+  assert.throws(()=>draw(manual,7))
+  const r=draw(manual,0)
+  assert.equal(r.bye,0)
+  assert.equal(r.extraByes.length,2)
+  assert.deepEqual(roundBreaks(r).out,[7])
+  manual.rounds.push(r)
+  valid(manual)
+  for(const extraByes of [[0],[1,1],[-1],[r.upper[0]],[...r.extraByes,7]])
+    assert.throws(()=>valid({...manual,rounds:[{...r,extraByes}]}))
   const equal=fixture(4)
   equal.rounds=[{done:true,out:[],bye:null,matches:[{ids:range(4),results:null,override:[15,15,15,15]}]}]
   equal.final=[3,0,2,1]

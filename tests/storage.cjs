@@ -138,21 +138,40 @@ async function tests(){
    assert.equal(s.list().length,2)
    assert.deepEqual(s.get(orig[0].id),first)
  })
- test('Legacy 2.0 fallback with unreadable or missing main file',()=>{
-   for (const how of ['missing','invalid']){
+ test('Legacy 2.0 backup requires explicit recovery with damaged or missing main file',()=>{
+   for (const how of ['missing','invalid','empty','truncated']){
      const old=new (require('./before21/store.cjs').Store)(at('Legacy2-'+how))
      old.save(first,'round')
      old.save(partial)
      const previous=read(old.b)
+     const next=new Store(old.dir)
+     next.save({...both,title:'Anderes Turnier'},'replace')
      if(how==='missing')fs.unlinkSync(old.a)
-     else fs.writeFileSync(old.a,'broken')
+     else fs.writeFileSync(old.a,how==='invalid'?'broken':how==='empty'?'':read(old.a).slice(0,40))
      const s=new Store(old.dir)
-     assert(s.recovered)
-     assert.deepEqual(s.current,first)
+     assert(s.blocked && !s.recovered)
+     assert.equal(s.current,null)
+     assert.throws(()=>s.save(initial))
+     assert.equal(s.list().find(i=>i.id==='@legacy').title,first.title)
+     assert.deepEqual(s.get('@legacy'),first)
+     s.save(s.get('@legacy'),'recover')
+     assert.throws(()=>s.get('@legacy'))
+     assert.deepEqual(new Store(old.dir).current,first)
      s.save(both)
      assert.equal(read(old.b),previous)
      assert.deepEqual(new Store(old.dir).current,both)
    }
+ })
+ test('Embedded checkpoint takes precedence over stale legacy data',()=>{
+   const s=new Store(at('CheckpointVorAlt'))
+   s.save({...first,title:'Alt'})
+   fs.copyFileSync(s.a,s.b)
+   s.save({...initial,title:'Neu'},'replace')
+   fs.writeFileSync(s.a,read(s.a).slice(0,-100))
+   const restart=new Store(s.dir)
+   assert(restart.recovered && !restart.blocked)
+   assert.equal(restart.current.title,'Neu')
+   assert(!restart.list().some(e=>e.id==='@legacy'))
  })
  test('Switch destination carries state without duplicating an archive',()=>{
    for(const [i,s] of [partial,final,overview].entries()){

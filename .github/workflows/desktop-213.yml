@@ -1,0 +1,64 @@
+name: Neujahrsturnier 2.1.3
+on:
+  push:
+    branches: ['fix/2.1.3']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    name: Test und Paket (${{ matrix.label }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            label: Windows
+            target: win
+            file: Neujahrsturnier-Windows.exe
+          - os: macos-15
+            label: Mac-Universal
+            target: mac
+            file: Neujahrsturnier-Mac-Universal.zip
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - uses: actions/setup-go@v6
+        if: matrix.target == 'win'
+        with:
+          go-version: '1.24.x'
+          cache: false
+      - run: npm ci --no-fund --no-audit
+      - run: npm test
+      - run: npm run test:matrix
+      - run: npm run build:${{ matrix.target }}
+      - run: npm run test:desktop
+      - name: Paket prüfen
+        shell: bash
+        run: |
+          cd dist
+          test -s "${{ matrix.file }}"
+          if [[ "${{ matrix.target }}" == mac ]]; then
+            unzip -tq "${{ matrix.file }}"
+            unzip -q "${{ matrix.file }}" -d ../build/pruefung
+            app="../build/pruefung/Neujahrsturnier.app/Contents"
+            lipo -verify_arch x86_64 arm64 "$app/MacOS/Electron"
+            test "$(node -p "require('./$app/Resources/app/package.json').version")" = 2.1.3
+          fi
+          node -e "const h=require('node:crypto').createHash('sha256'),f=process.argv[1];require('node:fs').createReadStream(f).on('data',d=>h.update(d)).on('end',()=>console.log(h.digest('hex')+'  '+f))" "${{ matrix.file }}" | tee SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Neujahrsturnier-2.1.3-${{ matrix.label }}
+          path: |
+            dist/${{ matrix.file }}
+            dist/SHA256.txt
+          if-no-files-found: error
+          compression-level: 0

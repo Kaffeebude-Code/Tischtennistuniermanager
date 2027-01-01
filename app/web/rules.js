@@ -56,6 +56,20 @@ export function byePool(state, active) {
   return active.filter((_, i) => counts[i] === min);
 }
 
+export function byeCount(state, size) {
+  return size % (state.extraSingles === false ? 4 : 2);
+}
+
+// For compatibility with v2.1.2, additional byes are also in the paid
+// pauses list (out). Keep them separate from voluntary pauses on screen.
+export function roundBreaks(round) {
+  const extra = round.extraByes ?? [];
+  return {
+    byes: round.bye === null ? [] : [round.bye, ...extra],
+    out: round.out.filter(id => !extra.includes(id))
+  };
+}
+
 const pair = (a, b) => a < b ? `${a}:${b}` : `${b}:${a}`;
 
 function links([a, b, c, d]) {
@@ -90,12 +104,25 @@ function improve(games, upper, extras, cost) {
   }
 }
 
-export function draw(state, bye) {
+export function draw(state, bye = null) {
   const {players, rounds} = state;
+  const extraSingles = state.extraSingles !== false;
   const out = players.flatMap((p, i) => p.active ? [] : [i]);
-  const ids = players.flatMap((p, i) => p.active && i !== bye ? [i] : [])
-    .sort((a, b) => players[b].ttr - players[a].ttr || players[a].lot - players[b].lot);
-  if (ids.length < 2 || ids.length % 2) throw Error('Bitte Teilnahme und Freilos prüfen.');
+  const ids = players.flatMap((p, i) => p.active ? [i] : []);
+  const needed = byeCount(state, ids.length);
+  if (!extraSingles && ids.length < 4)
+    throw Error('Ohne Zusatzeinzel sind mindestens vier aktive Spieler erforderlich.');
+  if (ids.length < 2 || (bye !== null && (!needed || !ids.includes(bye))) ||
+      (extraSingles && needed && bye === null)) throw Error('Bitte Teilnahme und Freilos prüfen.');
+  const extraByes = [];
+  for (let i = 0; i < needed; i++) {
+    const id = i === 0 && bye !== null ? bye : shuffle(byePool(state, ids))[0];
+    ids.splice(ids.indexOf(id), 1);
+    if (i === 0) bye = id;
+    else extraByes.push(id);
+  }
+  out.push(...extraByes);
+  ids.sort((a, b) => players[b].ttr - players[a].ttr || players[a].lot - players[b].lot);
   const extras = players.map(() => 0);
   const seen = new Map();
   for (const r of rounds.filter(r => r.done)) {
@@ -106,7 +133,6 @@ export function draw(state, bye) {
   }
 
   const mid = ids.length / 2;
-  const extraSingles = state.extraSingles !== false;
   const splits = extraSingles && ids.length % 4 ? [mid - 1, mid + 1] : [mid];
   const penalty = game=>links(game).reduce((n,key)=>n+(seen.get(key)??0),0);
   let best, bestLoad = Infinity, bestCost = Infinity, ties = 0;
@@ -142,5 +168,7 @@ export function draw(state, bye) {
     }
   }
   const matches = best.games.map(ids => ({ids, results: Array(ids.length === 2 ? 1 : 3).fill(null)}));
-  return {upper: best.upper, lower: best.lower, matches, bye, out, done: false};
+  const round = {upper: best.upper, lower: best.lower, matches, bye, out, done: false};
+  if (extraByes.length) round.extraByes = extraByes;
+  return round;
 }

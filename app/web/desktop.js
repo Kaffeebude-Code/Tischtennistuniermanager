@@ -94,7 +94,7 @@ function handleKeys(event){
     const index=inputs.indexOf(el);
     clearDigit(el);
     el.value=score;
-    el.dispatchEvent(new Event('change',{bubbles:true}));
+    if(!el.dispatchEvent(new Event('change',{bubbles:true,cancelable:true})))return;
     const after=document.querySelectorAll('.match select[data-match]');
     (after[index+1]??after[index])?.focus();
   }else if(options.some(v=>v.startsWith(digit+':'))){

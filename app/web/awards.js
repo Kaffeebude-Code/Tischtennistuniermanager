@@ -1,3 +1,5 @@
+import {roundBreaks} from './rules.js';
+
 // The display only presents a committed order. It never draws or changes a rank.
 const esc = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const amount = points => points.toLocaleString('de-DE',{maximumFractionDigits:8});
@@ -164,9 +166,10 @@ function board(root,state){
   const n=round?.matches.length||0;
   const done=grid?.querySelectorAll('.complete').length||0;
   const progress=n?`<div class="aw-progress"><b>${done} / ${n}</b> gewertet<div><i style="width:${100*done/n}%"></i></div></div>`:'';
+  const {byes,out}=round?roundBreaks(round):{byes:[],out:[]};
   const pauses=round?[
-    round.bye===null?'':`<span><b>Freilos</b> ${names(round.bye)}</span>`,
-    round.out.length?`<span><b>Aussetzend</b> ${round.out.map(names).join(', ')}</span>`:''
+    byes.length?`<span><b>${byes.length===1?'Freilos':'Freilose'}</b> ${byes.map(names).join(', ')}</span>`:'',
+    out.length?`<span><b>Aussetzend</b> ${out.map(names).join(', ')}</span>`:''
   ].join(''):'';
   const label=round?'Runde '+state.rounds.length+(round.done?' · abgeschlossen':''): 'Teilnehmeransicht';
   root.innerHTML=`<div class="aw-frame aw-board">
