@@ -6,7 +6,8 @@ Mit dem Tischtennistuniermanager organisierst du das Neujahrsturnier des TTV Gr�
 
 Die Pakete für Windows 11 (x64) und macOS ab 13 (Intel und Apple Silicon) stehen nach erfolgreichem [Build auf GitHub Actions](https://github.com/Kaffeebude-Code/Tischtennistuniermanager/actions?query=branch%3Afix%2F2.1.3) im jeweiligen Lauf unter **Artifacts**. Zum Download bei GitHub anmelden und die äußere ZIP-Datei entpacken.
 
-- **Windows:** `Neujahrsturnier-Windows.exe` in einem beschreibbaren Ordner starten.
+- **Windows-Direkt (empfohlen)** – Die enthaltene ZIP-Datei mit „Alle extrahieren“ in einen neuen, beschreibbaren Ordner auf dem PC entpacken. Dort `Neujahrsturnier.exe` starten. Die DLLs und Unterordner müssen neben der EXE bleiben. Diese Variante startet ohne zusätzlichen Entpackvorgang und hilft bei der Meldung „flate: corrupt input“.
+- **Windows als Einzeldatei** – Alternativ `Neujahrsturnier-Windows.exe` in einem beschreibbaren Ordner starten. Sie entpackt die Programmdateien bei jedem Start temporär.
 - **Mac:** `Neujahrsturnier-Mac-Universal.zip` im Finder entpacken und `Neujahrsturnier.app` öffnen.
 
 Beende vor einem Wechsel die laufende App und sichere den kompletten Ordner **Turnierdaten**. Verwende für einen Probelauf eine separate Kopie. Bestehende Spielstände bleiben lesbar. Das [Release 2.1.2](https://github.com/Kaffeebude-Code/Tischtennistuniermanager/releases/tag/2.1.2) bleibt verfügbar.
@@ -81,7 +82,8 @@ Die Tests simulieren Turniere, prüfen die Wertung und untersuchen Speicherfehle
 
 | Befehl | Ergebnis |
 | --- | --- |
-| `npm run build:win` unter Windows x64 mit Go ab 1.24 | `dist/Neujahrsturnier-Windows.exe` |
+| `npm run build:win` unter Windows x64 mit Go ab 1.24 | `dist/Neujahrsturnier-Windows-Direkt.zip` und `dist/Neujahrsturnier-Windows.exe` |
+| `pwsh -File tests/windows-direct.ps1` nach dem Windows-Build | Öffnet das Hauptfenster aus der entpackten ZIP-Datei und prüft den Datenordner in einer temporären Kopie. |
 | `npm run build:mac` | `dist/Neujahrsturnier-Mac-Universal.zip` für Intel und Apple Silicon |
 
 Der erste Build lädt Electron herunter und überprüft die SHA-256-Prüfsummen. Der Windows-Build nutzt zusätzlich das Go-Werkzeug rsrc. Vor einer Veröffentlichung den Start, den zweiten Bildschirm und den PDF-Export auf beiden Zielsystemen testen.

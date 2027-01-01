@@ -50,11 +50,18 @@ function files(out,prefix){
  }
 }
 async function windows(){
+ const runtime=await load('win32-x64')
  const zip=new yazl.ZipFile()
  zip.outputStream.pipe(fs.createWriteStream('launcher/bundle.zip'))
+ const direct=new yazl.ZipFile()
+ direct.outputStream.pipe(fs.createWriteStream(root+'Neujahrsturnier-Windows-Direkt.zip'))
+ // An empty folder selects the same portable storage as the launcher.
+ // Never package a real Turnierdaten directory from the build machine.
+ direct.addEmptyDirectory('Turnierdaten/')
  files(zip,'resources/app/')
+ files(direct,'resources/app/')
  const R=await import('resedit')
- for(const [file,{data}] of await load('win32-x64')){
+ for(const [file,{data}] of runtime){
   if(file.startsWith('locales/')&&!/^locales\/(de|en-US)\.pak$/.test(file))continue
   if(file==='electron.exe'){
    const pe=R.NtExecutable.from(data,{ignoreCert:true}),res=R.NtExecutableResource.from(pe)
@@ -71,11 +78,14 @@ async function windows(){
    res.outputResource(pe)
    const buf=Buffer.from(pe.generate())
    zip.addBuffer(buf,'Neujahrsturnier.exe',opts)
+   direct.addBuffer(buf,'Neujahrsturnier.exe',opts)
    continue
   }
   zip.addBuffer(data,file,opts)
+  direct.addBuffer(data,file,opts)
  }
  zip.end()
+ direct.end()
 }
 async function mac(){
  const [x,a]=await Promise.all([load('darwin-x64'),load('darwin-arm64')])
